@@ -12,6 +12,9 @@ const demoChats = [
 let savedGroups = [];
 try { savedGroups = JSON.parse(localStorage.getItem("unichat-created-groups") || "[]"); } catch (_) { savedGroups = []; }
 if (Array.isArray(savedGroups)) demoChats.push(...savedGroups);
+function persistGroups() {
+  persistGroups();
+}
 
 const typeLabels = { private:"Личный чат", group:"Группа", basic_group:"Группа", supergroup:"Супергруппа", channel:"Канал", bot:"Бот", secret:"Секретный чат", unknown:"Чат" };
 let activeFilter = "Все";
@@ -63,8 +66,8 @@ function escapeHtml(value) {
 }
 
 function chatIcon(chat) {
-  return chat.type === "bot" ? "⚙" : chat.type === "channel" ? "▰" :
-    (chat.type === "group" || chat.type === "supergroup") ? "◎" : chat.title.slice(0,1).toUpperCase();
+  return chat.avatarEmoji || (chat.type === "bot" ? "⚙" : chat.type === "channel" ? "▰" :
+    (chat.type === "group" || chat.type === "supergroup") ? "◎" : chat.title.slice(0,1).toUpperCase());
 }
 
 function renderChats() {
@@ -110,9 +113,32 @@ function openChat(chatId) {
       <time>${escapeHtml(message.time)}</time>
     </div>`).join("");
 
+  if (["group","supergroup","basic_group"].includes(chat.type)) {
+    chat.permissions = Object.assign({sendMessages:true, addMembers:true, pinMessages:false}, chat.permissions || {});
+    if (!chat.inviteCode) chat.inviteCode = "UC-" + Math.random().toString(36).slice(2,8).toUpperCase();
+  }
   const groupPanel = ["group","supergroup","basic_group"].includes(chat.type) ? `
       <section class="chat-info-panel">
+        <div class="group-settings-heading"><strong>Настройки группы</strong><span>Демо</span></div>
+        <form class="group-settings-form" id="group-settings-form">
+          <label>Название<input name="groupTitle" maxlength="60" value="${escapeHtml(chat.title)}" required></label>
+          <label>Описание<input name="groupDescription" maxlength="180" value="${escapeHtml(chat.description || "")}" placeholder="Описание группы"></label>
+          <label>Аватар (эмодзи)<input name="groupAvatar" maxlength="4" value="${escapeHtml(chat.avatarEmoji || "◎")}" placeholder="Например, 🚀"></label>
+          <label>Закреплённое сообщение<input name="pinnedMessage" maxlength="240" value="${escapeHtml(chat.pinnedMessage || "")}" placeholder="Текст важного сообщения"></label>
+          <div class="group-permissions">
+            <strong>Права участников</strong>
+            <label><input type="checkbox" name="allowSend" ${chat.permissions.sendMessages ? "checked" : ""}> Отправлять сообщения</label>
+            <label><input type="checkbox" name="allowAdd" ${chat.permissions.addMembers ? "checked" : ""}> Добавлять участников</label>
+            <label><input type="checkbox" name="allowPin" ${chat.permissions.pinMessages ? "checked" : ""}> Закреплять сообщения</label>
+          </div>
+          <button class="create-group-submit" type="submit">Сохранить настройки</button>
+        </form>
+        <div class="group-invite">
+          <div><strong>Приглашение</strong><small>Демо-код: ${escapeHtml(chat.inviteCode)}</small></div>
+          <button type="button" data-copy-invite="${escapeHtml(chat.inviteCode)}">Копировать код</button>
+        </div>
         <p class="group-description">${escapeHtml(chat.description || "")}</p>
+        ${chat.pinnedMessage ? `<div class="pinned-message"><b>📌 Закреплено</b><span>${escapeHtml(chat.pinnedMessage)}</span></div>` : ""}
         <div class="chat-info-heading"><strong>Участники</strong><span>${(chat.participants || []).length} в демо-списке</span></div>
         <div class="participant-list">${(chat.participants || []).map((person,index) => `
           <div class="participant-chip">
@@ -200,6 +226,17 @@ chatContainer.addEventListener("click", event => {
 });
 chatScreen.addEventListener("click", event => {
   if (event.target.closest("[data-chat-back]")) { closeChat(); return; }
+  const copyInvite = event.target.closest("[data-copy-invite]");
+  if (copyInvite) {
+    const code = copyInvite.dataset.copyInvite;
+    const inviteText = "Код приглашения в демо-группу UniChat: " + code;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inviteText).then(() => { copyInvite.textContent = "Скопировано"; }).catch(() => { window.prompt("Скопируйте код приглашения", code); });
+    } else {
+      window.prompt("Скопируйте код приглашения", code);
+    }
+    return;
+  }
   const removeButton = event.target.closest("[data-remove-member]");
   if (removeButton) {
     const chat = demoChats.find(item => item.id === selectedChatId);
@@ -207,6 +244,8 @@ chatScreen.addEventListener("click", event => {
     if (!chat?.participants || !chat.participants[index]) return;
     if (chat.participants[index].role === "Владелец") return;
     chat.participants.splice(index,1);
+    chat.subtitle = "Группа · " + chat.participants.length + " участник(ов)";
+    persistGroups();
     openChat(chat.id);
     return;
   }
@@ -235,6 +274,7 @@ chatScreen.addEventListener("change", event => {
   const person = chat?.participants?.[Number(roleSelect.dataset.memberRole)];
   if (!person || person.role === "Владелец") return;
   person.role = roleSelect.value;
+  persistGroups();
   openChat(chat.id);
 });
 groupCreatePanel.addEventListener("click", event => {
@@ -276,6 +316,25 @@ groupCreatePanel.addEventListener("submit", event => {
   openChat(group.id);
 });
 chatScreen.addEventListener("submit", event => {
+  if (event.target.id === "group-settings-form") {
+    event.preventDefault();
+    const chat = demoChats.find(item => item.id === selectedChatId);
+    if (!chat) return;
+    const form = event.target;
+    chat.title = form.elements.groupTitle.value.trim() || chat.title;
+    chat.description = form.elements.groupDescription.value.trim();
+    chat.avatarEmoji = form.elements.groupAvatar.value.trim().slice(0,4) || "◎";
+    chat.pinnedMessage = form.elements.pinnedMessage.value.trim();
+    chat.permissions = {
+      sendMessages: form.elements.allowSend.checked,
+      addMembers: form.elements.allowAdd.checked,
+      pinMessages: form.elements.allowPin.checked
+    };
+    persistGroups();
+    openChat(chat.id);
+    renderChats();
+    return;
+  }
   if (event.target.id === "add-member-form") {
     event.preventDefault();
     const chat = demoChats.find(item => item.id === selectedChatId);
@@ -288,6 +347,8 @@ chatScreen.addEventListener("submit", event => {
       return;
     }
     chat.participants.push({name,role:"Участник"});
+    chat.subtitle = "Группа · " + chat.participants.length + " участник(ов)";
+    persistGroups();
     openChat(chat.id);
     return;
   }
