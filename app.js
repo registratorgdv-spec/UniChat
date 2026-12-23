@@ -89,10 +89,15 @@ function openChat(chatId) {
       <div class="chat-screen-subtitle">${escapeHtml(chat.subtitle)}</div>
       <div class="demo-messages">${messages}</div>
     </div>
-    <div class="chat-screen-composer"><span>Отправка появится после подключения</span><button type="button" disabled aria-label="Отправить">↑</button></div>`;
+    <form class="chat-screen-composer" id="demo-message-form">
+      <input id="demo-message-input" type="text" maxlength="2000" autocomplete="off" placeholder="Написать сообщение…" aria-label="Текст сообщения">
+      <button type="submit" aria-label="Отправить">↑</button>
+    </form>`;
   chatScreen.hidden = false;
   document.body.classList.add("chat-screen-open");
   chatScreen.scrollTop = 0;
+  const messageInput = chatScreen.querySelector("#demo-message-input");
+  if (messageInput) messageInput.focus({ preventScroll: true });
 }
 
 function closeChat() {
@@ -133,6 +138,21 @@ chatContainer.addEventListener("click", event => {
 });
 chatScreen.addEventListener("click", event => {
   if (event.target.closest("[data-chat-back]")) closeChat();
+});
+chatScreen.addEventListener("submit", event => {
+  if (event.target.id !== "demo-message-form") return;
+  event.preventDefault();
+  const chat = demoChats.find(item => item.id === selectedChatId);
+  const input = chatScreen.querySelector("#demo-message-input");
+  const text = input?.value.trim();
+  if (!chat || !text) return;
+  const now = new Date();
+  const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  chat.messages.push({ id: "local-" + Date.now(), sender: "Вы", text, time });
+  chat.lastActivityAt = now.toISOString();
+  chat.unreadCount = 0;
+  openChat(chat.id);
+  renderChats();
 });
 document.addEventListener("click", event => {
   const goButton = event.target.closest("[data-go]");
