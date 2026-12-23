@@ -8,12 +8,51 @@ const demoChats = [
   { id:"max:demo:chat:3001", provider:"MAX", type:"group", title:"Идеи и предложения", subtitle:"Группа · 8 участников", unreadCount:0, lastActivityAt:"2026-12-23T11:05:00Z", participants:[{name:"Ольга",role:"Администратор"},{name:"Вы",role:"Участник"}], messages:[{id:"m8",sender:"Ольга",text:"Добавьте, пожалуйста, общий поиск.",time:"11:05"}]}
 ];
 
-// Созданные пользователем демо-группы сохраняются на этом устройстве.
+// Группы и настройки сохраняются локально на этом устройстве.
 let savedGroups = [];
-try { savedGroups = JSON.parse(localStorage.getItem("unichat-created-groups") || "[]"); } catch (_) { savedGroups = []; }
+let savedGroupSettings = {};
+try {
+  savedGroups = JSON.parse(localStorage.getItem("unichat-created-groups") || "[]");
+  savedGroupSettings = JSON.parse(localStorage.getItem("unichat-group-settings") || "{}");
+} catch (_) {
+  savedGroups = [];
+  savedGroupSettings = {};
+}
 if (Array.isArray(savedGroups)) demoChats.push(...savedGroups);
+
+// Восстанавливаем настройки и роли участников для демо-групп и созданных групп.
+demoChats.forEach(chat => {
+  const saved = savedGroupSettings && savedGroupSettings[chat.id];
+  if (!saved) return;
+  ["title", "description", "avatarEmoji", "pinnedMessage", "inviteCode", "subtitle"].forEach(key => {
+    if (saved[key] !== undefined) chat[key] = saved[key];
+  });
+  if (saved.permissions) chat.permissions = Object.assign({}, saved.permissions);
+  if (Array.isArray(saved.participants)) chat.participants = saved.participants;
+});
+
 function persistGroups() {
-  persistGroups();
+  try {
+    savedGroups = demoChats.filter(item => item.id.startsWith("local:group:"));
+    const settings = {};
+    demoChats.forEach(chat => {
+      if (![ "group", "supergroup", "basic_group" ].includes(chat.type)) return;
+      settings[chat.id] = {
+        title: chat.title,
+        description: chat.description || "",
+        avatarEmoji: chat.avatarEmoji || "",
+        pinnedMessage: chat.pinnedMessage || "",
+        inviteCode: chat.inviteCode || "",
+        subtitle: chat.subtitle || "",
+        permissions: chat.permissions || { sendMessages:true, addMembers:true, pinMessages:false },
+        participants: chat.participants || []
+      };
+    });
+    localStorage.setItem("unichat-created-groups", JSON.stringify(savedGroups));
+    localStorage.setItem("unichat-group-settings", JSON.stringify(settings));
+  } catch (error) {
+    console.warn("Не удалось сохранить данные UniChat:", error);
+  }
 }
 
 const typeLabels = { private:"Личный чат", group:"Группа", basic_group:"Группа", supergroup:"Супергруппа", channel:"Канал", bot:"Бот", secret:"Секретный чат", unknown:"Чат" };
