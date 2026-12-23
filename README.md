@@ -41,3 +41,4 @@ Modern, adaptive interface.
 ⸻
 
 UniChat — One interface. Multiple messengers.
+Разработка UniChat продолжается.
