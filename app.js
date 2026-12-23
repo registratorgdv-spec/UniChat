@@ -59,6 +59,7 @@ const typeLabels = { private:"Личный чат", group:"Группа", basic_
 let activeFilter = "Все";
 let activeTypeFilter = "Все";
 let selectedChatId = null;
+let collapsedGroupSettings = new Set();
 
 const search = document.getElementById("search");
 const chatContainer = document.getElementById("chats");
@@ -156,7 +157,10 @@ function openChat(chatId) {
     chat.permissions = Object.assign({sendMessages:true, addMembers:true, pinMessages:false}, chat.permissions || {});
     if (!chat.inviteCode) chat.inviteCode = "UC-" + Math.random().toString(36).slice(2,8).toUpperCase();
   }
-  const groupPanel = ["group","supergroup","basic_group"].includes(chat.type) ? `
+  const isGroupChat = ["group","supergroup","basic_group"].includes(chat.type);
+  const groupPanel = isGroupChat ? (collapsedGroupSettings.has(chat.id)
+    ? `<button class="group-settings-reopen" type="button" data-open-group-settings>⚙ Открыть настройки группы</button>`
+    : `
       <section class="chat-info-panel">
         <div class="group-settings-heading"><strong>Настройки группы</strong><span>Демо</span></div>
         <form class="group-settings-form" id="group-settings-form">
@@ -193,7 +197,7 @@ function openChat(chatId) {
           <button type="submit" ${chat.permissions.addMembers ? "" : "disabled"}>Добавить</button>
         </form>
         <p class="permissions-note">Демо-управление: права применяются внутри прототипа. Они не меняют права в Telegram, WhatsApp или MAX.</p>
-      </section>` : "";
+      </section>`) : "";
   const botPanel = chat.type === "bot" ? `
       <section class="bot-command-panel">
         <strong>Команды бота</strong>
@@ -265,6 +269,11 @@ chatContainer.addEventListener("click", event => {
 });
 chatScreen.addEventListener("click", event => {
   if (event.target.closest("[data-chat-back]")) { closeChat(); return; }
+  if (event.target.closest("[data-open-group-settings]")) {
+    const chat = demoChats.find(item => item.id === selectedChatId);
+    if (chat) { collapsedGroupSettings.delete(chat.id); openChat(chat.id); }
+    return;
+  }
   const copyInvite = event.target.closest("[data-copy-invite]");
   if (copyInvite) {
     const code = copyInvite.dataset.copyInvite;
@@ -370,6 +379,7 @@ chatScreen.addEventListener("submit", event => {
       pinMessages: form.elements.allowPin.checked
     };
     persistGroups();
+    collapsedGroupSettings.add(chat.id);
     openChat(chat.id);
     renderChats();
     return;
