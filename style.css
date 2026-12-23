@@ -237,3 +237,5 @@ body.chat-screen-open { overflow: hidden; }
 .group-create-panel p { color:#78869d; font-size:10px; line-height:1.5; }
 .create-group-submit { min-height:43px; border:0; border-radius:11px; color:white; background:linear-gradient(110deg,#617ff0,#7568db); font-size:12px; font-weight:750; }
 @media (max-width:520px) { .section-heading { align-items:flex-start; gap:8px; } .create-group-button { padding:9px 8px; font-size:9px; } }
+
+.group-description { margin:0 0 10px; color:#aab8d2; font-size:11px; line-height:1.55; }
