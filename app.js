@@ -267,7 +267,10 @@ typeFilterButtons.forEach(button => button.addEventListener("click", () => {
 search.addEventListener("input", renderChats);
 chatContainer.addEventListener("click", event => {
   const row = event.target.closest("[data-chat-id]");
-  if (row) openChat(row.dataset.chatId);
+  if (row) {
+    expandedGroupSettings.clear();
+    openChat(row.dataset.chatId);
+  }
 });
 chatScreen.addEventListener("click", event => {
   if (event.target.closest("[data-chat-back]")) { closeChat(); return; }
