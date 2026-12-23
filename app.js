@@ -80,9 +80,21 @@ function openChat(chatId) {
 
   const groupPanel = ["group","supergroup","basic_group"].includes(chat.type) ? `
       <section class="chat-info-panel">
-        <div class="chat-info-heading"><strong>Участники</strong><span>${chat.subtitle.includes("24") ? "24" : chat.participants.length} в группе</span></div>
-        <div class="participant-list">${(chat.participants || []).map(person => `<span class="participant-chip"><b>${escapeHtml(person.name.slice(0,1))}</b><span>${escapeHtml(person.name)}</span><small>${escapeHtml(person.role)}</small></span>`).join("")}</div>
-        <p class="permissions-note">Роли и права доступа — демонстрация будущих настроек группы.</p>
+        <div class="chat-info-heading"><strong>Участники</strong><span>${(chat.participants || []).length} в демо-списке</span></div>
+        <div class="participant-list">${(chat.participants || []).map((person,index) => `
+          <div class="participant-chip">
+            <b>${escapeHtml(person.name.slice(0,1))}</b>
+            <span>${escapeHtml(person.name)}</span>
+            <select class="member-role" data-member-role="${index}" aria-label="Роль: ${escapeHtml(person.name)}">
+              ${["Владелец","Администратор","Участник"].map(role => `<option value="${role}" ${person.role===role?"selected":""}>${role}</option>`).join("")}
+            </select>
+            <button class="member-remove" type="button" data-remove-member="${index}" aria-label="Удалить ${escapeHtml(person.name)}">×</button>
+          </div>`).join("")}</div>
+        <form class="add-member-form" id="add-member-form">
+          <input name="memberName" type="text" maxlength="40" placeholder="Имя нового участника" aria-label="Имя нового участника" required>
+          <button type="submit">Добавить</button>
+        </form>
+        <p class="permissions-note">Демо-управление: изменения участников и ролей пока хранятся только в этой вкладке и не отправляются в Telegram.</p>
       </section>` : "";
   const botPanel = chat.type === "bot" ? `
       <section class="bot-command-panel">
@@ -155,6 +167,16 @@ chatContainer.addEventListener("click", event => {
 });
 chatScreen.addEventListener("click", event => {
   if (event.target.closest("[data-chat-back]")) { closeChat(); return; }
+  const removeButton = event.target.closest("[data-remove-member]");
+  if (removeButton) {
+    const chat = demoChats.find(item => item.id === selectedChatId);
+    const index = Number(removeButton.dataset.removeMember);
+    if (!chat?.participants || !chat.participants[index]) return;
+    if (chat.participants[index].role === "Владелец") return;
+    chat.participants.splice(index,1);
+    openChat(chat.id);
+    return;
+  }
   const commandButton = event.target.closest("[data-bot-command]");
   if (!commandButton) return;
   const chat = demoChats.find(item => item.id === selectedChatId && item.type === "bot");
@@ -173,7 +195,31 @@ chatScreen.addEventListener("click", event => {
   openChat(chat.id);
   renderChats();
 });
+chatScreen.addEventListener("change", event => {
+  const roleSelect = event.target.closest("[data-member-role]");
+  if (!roleSelect) return;
+  const chat = demoChats.find(item => item.id === selectedChatId);
+  const person = chat?.participants?.[Number(roleSelect.dataset.memberRole)];
+  if (!person || person.role === "Владелец") return;
+  person.role = roleSelect.value;
+  openChat(chat.id);
+});
 chatScreen.addEventListener("submit", event => {
+  if (event.target.id === "add-member-form") {
+    event.preventDefault();
+    const chat = demoChats.find(item => item.id === selectedChatId);
+    const input = event.target.elements.memberName;
+    const name = input.value.trim();
+    if (!chat?.participants || !name) return;
+    if (chat.participants.some(person => person.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"))) {
+      input.setCustomValidity("Такой участник уже есть");
+      input.reportValidity();
+      return;
+    }
+    chat.participants.push({name,role:"Участник"});
+    openChat(chat.id);
+    return;
+  }
   if (event.target.id !== "demo-message-form") return;
   event.preventDefault();
   const chat = demoChats.find(item => item.id === selectedChatId);
