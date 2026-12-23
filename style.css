@@ -222,3 +222,18 @@ body.chat-screen-open { overflow: hidden; }
 .add-member-form { display:flex; gap:8px; margin-top:12px; }
 .add-member-form input { flex:1; min-width:0; height:42px; border:1px solid var(--line); border-radius:11px; padding:0 11px; color:var(--text); background:#0e1728; font-size:16px; }
 .add-member-form button { border:0; border-radius:11px; padding:0 13px; color:white; background:#536fe0; font-size:12px; font-weight:700; }
+
+
+/* Create group flow */
+.create-group-button { flex:0 0 auto; border:1px solid rgba(117,143,255,.3); border-radius:11px; padding:9px 11px; color:#eaf0ff; background:#26365d; font-size:10px; font-weight:700; white-space:nowrap; }
+.group-create-panel { margin:0 0 14px; padding:15px; border:1px solid rgba(117,143,255,.24); border-radius:16px; background:rgba(18,27,44,.95); }
+.group-create-panel[hidden] { display:none !important; }
+.group-create-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; color:#e4eaff; font-size:13px; }
+.group-create-close { width:30px; height:30px; border:1px solid var(--line); border-radius:9px; color:#aab8d2; background:#182238; font-size:19px; }
+.group-create-panel form { display:grid; gap:11px; }
+.group-create-panel label { display:grid; gap:6px; color:#aab8d2; font-size:10px; }
+.group-create-panel input, .group-create-panel select { width:100%; min-width:0; height:42px; padding:0 11px; border:1px solid var(--line); border-radius:10px; outline:none; color:var(--text); background:#0e1728; font-size:16px; }
+.group-create-panel select { font-size:13px; }
+.group-create-panel p { color:#78869d; font-size:10px; line-height:1.5; }
+.create-group-submit { min-height:43px; border:0; border-radius:11px; color:white; background:linear-gradient(110deg,#617ff0,#7568db); font-size:12px; font-weight:750; }
+@media (max-width:520px) { .section-heading { align-items:flex-start; gap:8px; } .create-group-button { padding:9px 8px; font-size:9px; } }
