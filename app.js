@@ -97,7 +97,7 @@ function openChat(chatId) {
   document.body.classList.add("chat-screen-open");
   chatScreen.scrollTop = 0;
   const messageInput = chatScreen.querySelector("#demo-message-input");
-  if (messageInput) messageInput.focus({ preventScroll: true });
+  // На iOS не вызываем программный focus: клавиатура открывается по касанию поля пользователем.
 }
 
 function closeChat() {
