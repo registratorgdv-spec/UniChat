@@ -2,39 +2,117 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111827">
-  <title>UniChat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="UniChat — единое пространство для нескольких мессенджеров.">
+  <title>UniChat — одно пространство</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header">
-    <h1>UniChat</h1>
-    <p>Все мессенджеры. Одно пространство.</p>
-  </header>
-
-  <main class="container">
-    <input
-      type="search"
-      id="search"
-      placeholder="Поиск чатов..."
-    >
-
-    <nav class="filters">
-      <button class="active">Все</button>
-      <button>Telegram</button>
-      <button>WhatsApp</button>
-      <button>MAX</button>
-    </nav>
-
-    <section id="chats">
-      <div class="empty">
-        <h2>Добро пожаловать в UniChat!</h2>
-        <p>Здесь появятся твои объединённые чаты.</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="UniChat — главная">
+        <span class="brand-mark">U</span>
+        <span class="brand-name">UniChat</span>
+      </a>
+      <div class="topbar-right">
+        <span class="prototype-tag"><span class="status-dot"></span> Прототип</span>
+        <button class="avatar" type="button" aria-label="Профиль">U</button>
       </div>
-    </section>
-  </main>
+    </header>
 
+    <main class="main-content">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">ОДНО ПРОСТРАНСТВО ДЛЯ ОБЩЕНИЯ</p>
+          <h1>Все ваши чаты.<br><span>В одном месте.</span></h1>
+          <p class="welcome-copy">Объединяем привычные мессенджеры в одном удобном интерфейсе.</p>
+        </div>
+        <div class="welcome-orbit" aria-hidden="true">
+          <span class="orbit orbit-one"></span>
+          <span class="orbit orbit-two"></span>
+          <span class="orbit-core">U</span>
+          <span class="orbit-node node-telegram">➤</span>
+          <span class="orbit-node node-whatsapp">◉</span>
+          <span class="orbit-node node-max">M</span>
+        </div>
+      </section>
+
+      <nav class="main-tabs" aria-label="Основная навигация">
+        <button class="main-tab active" data-view="chats" type="button"><span>▤</span>Чаты</button>
+        <button class="main-tab" data-view="contacts" type="button"><span>♙</span>Контакты</button>
+        <button class="main-tab" data-view="connections" type="button"><span>⌘</span>Подключения</button>
+      </nav>
+
+      <section class="view active" id="view-chats">
+        <div class="section-heading">
+          <div>
+            <h2>Ваши чаты</h2>
+            <p>Все переписки в одной ленте</p>
+          </div>
+          <span class="count-pill">0 чатов</span>
+        </div>
+
+        <label class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="search" id="search" placeholder="Поиск по чатам..." autocomplete="off">
+          <kbd>⌘ K</kbd>
+        </label>
+
+        <div class="filters" aria-label="Фильтр по мессенджерам">
+          <button class="filter-chip active" type="button" data-filter="Все">Все</button>
+          <button class="filter-chip" type="button" data-filter="Telegram"><span class="mini-dot telegram"></span>Telegram</button>
+          <button class="filter-chip" type="button" data-filter="WhatsApp"><span class="mini-dot whatsapp"></span>WhatsApp</button>
+          <button class="filter-chip" type="button" data-filter="MAX"><span class="mini-dot max"></span>MAX</button>
+        </div>
+
+        <div id="chats" class="empty-state">
+          <div class="empty-illustration"><span class="bubble bubble-back"></span><span class="bubble bubble-front">···</span></div>
+          <h3>Здесь пока тихо</h3>
+          <p>Подключите мессенджеры — и ваши диалоги появятся здесь. Сейчас интеграции ещё находятся в разработке.</p>
+          <button class="primary-button" type="button" data-go="connections">Настроить подключения <span>→</span></button>
+        </div>
+      </section>
+
+      <section class="view" id="view-contacts" hidden>
+        <div class="section-heading">
+          <div><h2>Контакты</h2><p>Люди из подключённых мессенджеров</p></div>
+        </div>
+        <div class="empty-state compact-empty">
+          <div class="empty-emoji">♙</div>
+          <h3>Контакты появятся здесь</h3>
+          <p>Когда будут готовы интеграции, здесь соберутся контакты из разных сервисов.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-connections" hidden>
+        <div class="section-heading">
+          <div><h2>Подключения</h2><p>Мессенджеры, которые объединит UniChat</p></div>
+          <span class="count-pill">3 сервиса</span>
+        </div>
+        <div class="connection-list">
+          <article class="connection-card">
+            <div class="service-icon telegram-icon">➤</div>
+            <div class="connection-info"><h3>Telegram</h3><p>Сообщения и диалоги</p></div>
+            <span class="coming-soon">В разработке</span>
+          </article>
+          <article class="connection-card">
+            <div class="service-icon whatsapp-icon">◉</div>
+            <div class="connection-info"><h3>WhatsApp</h3><p>Личные и групповые чаты</p></div>
+            <span class="coming-soon">В разработке</span>
+          </article>
+          <article class="connection-card">
+            <div class="service-icon max-icon">M</div>
+            <div class="connection-info"><h3>MAX</h3><p>Ещё один сервис в общем списке</p></div>
+            <span class="coming-soon">В разработке</span>
+          </article>
+        </div>
+        <div class="info-note"><span>✦</span><p><strong>Почему пока нельзя подключить аккаунт?</strong><br>Сейчас мы создаём основу UniChat. Реальные интеграции добавим отдельно, когда выберем безопасный и технически подходящий способ подключения.</p></div>
+      </section>
+    </main>
+
+    <footer class="footer"><span>UniChat</span><span>Один интерфейс. Несколько мессенджеров.</span></footer>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
