@@ -193,7 +193,7 @@ body.chat-screen-open { overflow: hidden; }
 
 /* Local demo message composer */
 .chat-screen-composer { gap: 9px; }
-.chat-screen-composer input { flex: 1; min-width: 0; max-width: 680px; margin: 0 auto; padding: 12px 14px; border: 1px solid rgba(148, 163, 184, .18); border-radius: 14px; outline: none; color: var(--text); background: #111b2d; font-size: 13px; }
+.chat-screen-composer input { flex: 1; min-width: 0; max-width: 680px; margin: 0 auto; padding: 12px 14px; border: 1px solid rgba(148, 163, 184, .18); border-radius: 14px; outline: none; color: var(--text); background: #111b2d; font-size: 16px; line-height: 1.35; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; pointer-events: auto; touch-action: manipulation; }
 .chat-screen-composer input::placeholder { color: #78869d; }
 .chat-screen-composer input:focus { border-color: rgba(117, 143, 255, .55); }
 .chat-screen-composer button:not(:disabled) { color: white; background: linear-gradient(140deg, #718cff, #5e6fdf); font-weight: 800; }
