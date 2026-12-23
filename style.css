@@ -259,3 +259,6 @@ body.chat-screen-open { overflow: hidden; }
 .pinned-message { display:grid; gap:5px; margin:9px 0; padding:10px; border-left:3px solid #718cff; border-radius:8px; background:rgba(89,112,210,.10); }
 .pinned-message b { color:#aebeff; font-size:9px; }
 .pinned-message span { color:#dce5ff; font-size:11px; line-height:1.45; }
+
+.group-settings-toggle { flex:0 0 auto; border:0; padding:5px 2px; color:#aebeff; background:transparent; font-size:10px; font-weight:650; }
+.group-settings-toggle:active { color:#e4eaff; }
