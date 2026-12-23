@@ -1,11 +1,11 @@
 // UniChat Unified Chat Engine — demo data only (no real messenger connection).
 const demoChats = [
   { id:"telegram:demo:chat:1001", provider:"Telegram", type:"private", title:"Алексей", subtitle:"Личный чат", unreadCount:2, lastActivityAt:"2026-12-23T14:42:00Z", messages:[{id:"m1",sender:"Алексей",text:"Привет! Как продвигается UniChat?",time:"14:40"},{id:"m2",sender:"Вы",text:"Проектируем единую систему чатов.",time:"14:42"}]},
-  { id:"telegram:demo:chat:1002", provider:"Telegram", type:"supergroup", title:"Команда UniChat", subtitle:"Группа · 24 участника", unreadCount:5, lastActivityAt:"2026-12-23T14:35:00Z", messages:[{id:"m3",sender:"Мария",text:"Предлагаю обсудить список функций.",time:"14:31"},{id:"m4",sender:"Иван",text:"Группы и боты тоже должны быть в первой архитектуре.",time:"14:35"}]},
+  { id:"telegram:demo:chat:1002", provider:"Telegram", type:"supergroup", title:"Команда UniChat", subtitle:"Группа · 24 участника", unreadCount:5, lastActivityAt:"2026-12-23T14:35:00Z", participants:[{name:"Мария",role:"Владелец"},{name:"Иван",role:"Администратор"},{name:"Ольга",role:"Участник"},{name:"Вы",role:"Участник"}], messages:[{id:"m3",sender:"Мария",text:"Предлагаю обсудить список функций.",time:"14:31"},{id:"m4",sender:"Иван",text:"Группы и боты тоже должны быть в первой архитектуре.",time:"14:35"}]},
   { id:"telegram:demo:chat:1003", provider:"Telegram", type:"channel", title:"Новости технологий", subtitle:"Канал · 12,4 тыс. подписчиков", unreadCount:0, lastActivityAt:"2026-12-23T13:50:00Z", messages:[{id:"m5",sender:"Новости технологий",text:"Обзор новых возможностей мессенджеров.",time:"13:50"}]},
   { id:"telegram:demo:chat:1004", provider:"Telegram", type:"bot", title:"UniHelperBot", subtitle:"Бот · команды и кнопки", unreadCount:1, lastActivityAt:"2026-12-23T13:20:00Z", messages:[{id:"m6",sender:"UniHelperBot",text:"Привет! Я демонстрационный бот. В реальной интеграции здесь появятся команды и кнопки.",time:"13:20"}]},
   { id:"whatsapp:demo:chat:2001", provider:"WhatsApp", type:"private", title:"Дизайн-партнёр", subtitle:"Личный чат", unreadCount:0, lastActivityAt:"2026-12-23T12:15:00Z", messages:[{id:"m7",sender:"Дизайн-партнёр",text:"Макет выглядит отлично!",time:"12:15"}]},
-  { id:"max:demo:chat:3001", provider:"MAX", type:"group", title:"Идеи и предложения", subtitle:"Группа · 8 участников", unreadCount:0, lastActivityAt:"2026-12-23T11:05:00Z", messages:[{id:"m8",sender:"Ольга",text:"Добавьте, пожалуйста, общий поиск.",time:"11:05"}]}
+  { id:"max:demo:chat:3001", provider:"MAX", type:"group", title:"Идеи и предложения", subtitle:"Группа · 8 участников", unreadCount:0, lastActivityAt:"2026-12-23T11:05:00Z", participants:[{name:"Ольга",role:"Администратор"},{name:"Вы",role:"Участник"}], messages:[{id:"m8",sender:"Ольга",text:"Добавьте, пожалуйста, общий поиск.",time:"11:05"}]}
 ];
 
 const typeLabels = { private:"Личный чат", group:"Группа", basic_group:"Группа", supergroup:"Супергруппа", channel:"Канал", bot:"Бот", secret:"Секретный чат", unknown:"Чат" };
@@ -78,6 +78,22 @@ function openChat(chatId) {
       <time>${escapeHtml(message.time)}</time>
     </div>`).join("");
 
+  const groupPanel = ["group","supergroup","basic_group"].includes(chat.type) ? `
+      <section class="chat-info-panel">
+        <div class="chat-info-heading"><strong>Участники</strong><span>${chat.subtitle.includes("24") ? "24" : chat.participants.length} в группе</span></div>
+        <div class="participant-list">${(chat.participants || []).map(person => `<span class="participant-chip"><b>${escapeHtml(person.name.slice(0,1))}</b><span>${escapeHtml(person.name)}</span><small>${escapeHtml(person.role)}</small></span>`).join("")}</div>
+        <p class="permissions-note">Роли и права доступа — демонстрация будущих настроек группы.</p>
+      </section>` : "";
+  const botPanel = chat.type === "bot" ? `
+      <section class="bot-command-panel">
+        <strong>Команды бота</strong>
+        <div class="bot-command-buttons">
+          <button type="button" data-bot-command="/start">/start</button>
+          <button type="button" data-bot-command="/help">/help</button>
+          <button type="button" data-bot-command="/about">/about</button>
+        </div>
+      </section>` : "";
+
   chatScreen.innerHTML = `
     <header class="chat-screen-header">
       <button class="chat-back-button" type="button" data-chat-back aria-label="Назад к чатам"><span>‹</span> Назад</button>
@@ -87,6 +103,7 @@ function openChat(chatId) {
     </header>
     <div class="chat-screen-content">
       <div class="chat-screen-subtitle">${escapeHtml(chat.subtitle)}</div>
+      ${groupPanel}${botPanel}
       <div class="demo-messages">${messages}</div>
     </div>
     <form class="chat-screen-composer" id="demo-message-form">
@@ -137,7 +154,24 @@ chatContainer.addEventListener("click", event => {
   if (row) openChat(row.dataset.chatId);
 });
 chatScreen.addEventListener("click", event => {
-  if (event.target.closest("[data-chat-back]")) closeChat();
+  if (event.target.closest("[data-chat-back]")) { closeChat(); return; }
+  const commandButton = event.target.closest("[data-bot-command]");
+  if (!commandButton) return;
+  const chat = demoChats.find(item => item.id === selectedChatId && item.type === "bot");
+  if (!chat) return;
+  const command = commandButton.dataset.botCommand;
+  const replies = {
+    "/start":"Привет! Я UniHelperBot. Рад помочь с демонстрацией UniChat.",
+    "/help":"Доступные команды: /start — начать работу; /help — список команд; /about — информация о боте.",
+    "/about":"UniHelperBot — тестовый бот внутри прототипа UniChat. Реальное взаимодействие появится после подключения Telegram."
+  };
+  const now = new Date();
+  const time = now.toLocaleTimeString("ru-RU", { hour:"2-digit", minute:"2-digit" });
+  chat.messages.push({id:"local-"+Date.now(),sender:"Вы",text:command,time});
+  chat.messages.push({id:"bot-"+Date.now(),sender:chat.title,text:replies[command],time});
+  chat.lastActivityAt = now.toISOString();
+  openChat(chat.id);
+  renderChats();
 });
 chatScreen.addEventListener("submit", event => {
   if (event.target.id !== "demo-message-form") return;
