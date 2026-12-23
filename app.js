@@ -59,7 +59,7 @@ const typeLabels = { private:"Личный чат", group:"Группа", basic_
 let activeFilter = "Все";
 let activeTypeFilter = "Все";
 let selectedChatId = null;
-let collapsedGroupSettings = new Set();
+let expandedGroupSettings = new Set();
 
 const search = document.getElementById("search");
 const chatContainer = document.getElementById("chats");
@@ -162,9 +162,9 @@ function openChat(chatId) {
       <section class="chat-info-panel">
         <div class="group-settings-heading">
           <strong>Настройки группы</strong>
-          <button class="group-settings-toggle" type="button" data-toggle-group-settings>${collapsedGroupSettings.has(chat.id) ? "Изменить" : "Свернуть"}</button>
+          <button class="group-settings-toggle" type="button" data-toggle-group-settings>${expandedGroupSettings.has(chat.id) ? "Свернуть" : "Изменить"}</button>
         </div>
-        ${collapsedGroupSettings.has(chat.id) ? "" : `
+        ${expandedGroupSettings.has(chat.id) ? `
         <form class="group-settings-form" id="group-settings-form">
           <label>Название<input name="groupTitle" maxlength="60" value="${escapeHtml(chat.title)}" required></label>
           <label>Описание<input name="groupDescription" maxlength="180" value="${escapeHtml(chat.description || "")}" placeholder="Описание группы"></label>
@@ -177,7 +177,7 @@ function openChat(chatId) {
             <label><input type="checkbox" name="allowPin" ${chat.permissions.pinMessages ? "checked" : ""}> Закреплять сообщения</label>
           </div>
           <button class="create-group-submit" type="submit">Сохранить настройки</button>
-        </form>`}
+        </form>` : ""}
         <div class="group-invite">
           <div><strong>Приглашение</strong><small>Демо-код: ${escapeHtml(chat.inviteCode)}</small></div>
           <button type="button" data-copy-invite="${escapeHtml(chat.inviteCode)}">Копировать код</button>
@@ -274,8 +274,8 @@ chatScreen.addEventListener("click", event => {
   if (event.target.closest("[data-toggle-group-settings]")) {
     const chat = demoChats.find(item => item.id === selectedChatId);
     if (chat) {
-      if (collapsedGroupSettings.has(chat.id)) collapsedGroupSettings.delete(chat.id);
-      else collapsedGroupSettings.add(chat.id);
+      if (expandedGroupSettings.has(chat.id)) expandedGroupSettings.delete(chat.id);
+      else expandedGroupSettings.add(chat.id);
       openChat(chat.id);
     }
     return;
@@ -385,7 +385,7 @@ chatScreen.addEventListener("submit", event => {
       pinMessages: form.elements.allowPin.checked
     };
     persistGroups();
-    collapsedGroupSettings.add(chat.id);
+    expandedGroupSettings.delete(chat.id);
     openChat(chat.id);
     renderChats();
     return;
