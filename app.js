@@ -68,6 +68,8 @@ function chatIcon(chat) {
 }
 
 function renderChats() {
+  const countPill = document.querySelector("#view-chats .count-pill");
+  if (countPill) countPill.textContent = demoChats.length + " демо-чатов";
   const query = search.value.trim().toLocaleLowerCase("ru");
   const filteredChats = demoChats
     .filter(chat => activeFilter === "Все" || chat.provider === activeFilter)
@@ -110,6 +112,7 @@ function openChat(chatId) {
 
   const groupPanel = ["group","supergroup","basic_group"].includes(chat.type) ? `
       <section class="chat-info-panel">
+        <p class="group-description">${escapeHtml(chat.description || "")}</p>
         <div class="chat-info-heading"><strong>Участники</strong><span>${(chat.participants || []).length} в демо-списке</span></div>
         <div class="participant-list">${(chat.participants || []).map((person,index) => `
           <div class="participant-chip">
