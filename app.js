@@ -8,6 +8,11 @@ const demoChats = [
   { id:"max:demo:chat:3001", provider:"MAX", type:"group", title:"Идеи и предложения", subtitle:"Группа · 8 участников", unreadCount:0, lastActivityAt:"2026-12-23T11:05:00Z", participants:[{name:"Ольга",role:"Администратор"},{name:"Вы",role:"Участник"}], messages:[{id:"m8",sender:"Ольга",text:"Добавьте, пожалуйста, общий поиск.",time:"11:05"}]}
 ];
 
+// Созданные пользователем демо-группы сохраняются на этом устройстве.
+let savedGroups = [];
+try { savedGroups = JSON.parse(localStorage.getItem("unichat-created-groups") || "[]"); } catch (_) { savedGroups = []; }
+if (Array.isArray(savedGroups)) demoChats.push(...savedGroups);
+
 const typeLabels = { private:"Личный чат", group:"Группа", basic_group:"Группа", supergroup:"Супергруппа", channel:"Канал", bot:"Бот", secret:"Секретный чат", unknown:"Чат" };
 let activeFilter = "Все";
 let activeTypeFilter = "Все";
@@ -15,6 +20,31 @@ let selectedChatId = null;
 
 const search = document.getElementById("search");
 const chatContainer = document.getElementById("chats");
+const chatsHeading = document.querySelector("#view-chats .section-heading");
+const createGroupButton = document.createElement("button");
+createGroupButton.type = "button";
+createGroupButton.className = "create-group-button";
+createGroupButton.textContent = "+ Создать группу";
+createGroupButton.addEventListener("click", () => {
+  groupCreatePanel.hidden = !groupCreatePanel.hidden;
+  if (!groupCreatePanel.hidden) groupCreatePanel.querySelector('[name="groupName"]').focus();
+});
+chatsHeading.appendChild(createGroupButton);
+
+const groupCreatePanel = document.createElement("section");
+groupCreatePanel.className = "group-create-panel";
+groupCreatePanel.hidden = true;
+groupCreatePanel.innerHTML = `
+  <div class="group-create-heading"><strong>Новая группа</strong><button type="button" class="group-create-close" aria-label="Закрыть">×</button></div>
+  <form id="create-group-form">
+    <label>Название группы<input name="groupName" maxlength="60" placeholder="Например, Команда проекта" required></label>
+    <label>Описание<input name="groupDescription" maxlength="180" placeholder="О чём эта группа?"></label>
+    <label>Мессенджер<select name="provider"><option>Telegram</option><option>WhatsApp</option><option>MAX</option></select></label>
+    <label>Участники через запятую<input name="members" maxlength="300" placeholder="Мария, Иван, Ольга"></label>
+    <p>Вы автоматически станете владельцем группы. Остальные участники получат роль «Участник».</p>
+    <button class="create-group-submit" type="submit">Создать группу</button>
+  </form>`;
+chatContainer.parentNode.insertBefore(groupCreatePanel, chatContainer);
 const filterButtons = document.querySelectorAll(".filter-chip");
 const typeFilterButtons = document.querySelectorAll(".type-chip");
 const tabs = document.querySelectorAll(".main-tab");
@@ -203,6 +233,44 @@ chatScreen.addEventListener("change", event => {
   if (!person || person.role === "Владелец") return;
   person.role = roleSelect.value;
   openChat(chat.id);
+});
+groupCreatePanel.addEventListener("click", event => {
+  if (event.target.closest(".group-create-close")) groupCreatePanel.hidden = true;
+});
+groupCreatePanel.addEventListener("submit", event => {
+  if (event.target.id !== "create-group-form") return;
+  event.preventDefault();
+  const form = event.target;
+  const name = form.elements.groupName.value.trim();
+  if (!name) return;
+  const provider = form.elements.provider.value;
+  const members = form.elements.members.value.split(",").map(value => value.trim()).filter(Boolean);
+  const uniqueMembers = [...new Set(members.filter(value => value.toLocaleLowerCase("ru") !== "вы"))];
+  const now = new Date();
+  const time = now.toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"});
+  const group = {
+    id: "local:group:" + Date.now(),
+    provider,
+    type: "supergroup",
+    title: name,
+    description: form.elements.groupDescription.value.trim(),
+    subtitle: "Группа · " + (uniqueMembers.length + 1) + " участник(ов)",
+    unreadCount: 0,
+    lastActivityAt: now.toISOString(),
+    participants: [{name:"Вы",role:"Владелец"}, ...uniqueMembers.map(member => ({name:member,role:"Участник"}))],
+    messages: [{id:"welcome-"+Date.now(),sender:"UniChat",text:"Группа создана. Здесь можно начать общение.",time}]
+  };
+  demoChats.push(group);
+  savedGroups = demoChats.filter(item => item.id.startsWith("local:group:"));
+  try { localStorage.setItem("unichat-created-groups", JSON.stringify(savedGroups)); } catch (_) {}
+  form.reset();
+  groupCreatePanel.hidden = true;
+  activeFilter = "Все";
+  activeTypeFilter = "Все";
+  filterButtons.forEach(item => item.classList.toggle("active", item.dataset.filter === "Все"));
+  typeFilterButtons.forEach(item => item.classList.toggle("active", item.dataset.typeFilter === "Все"));
+  renderChats();
+  openChat(group.id);
 });
 chatScreen.addEventListener("submit", event => {
   if (event.target.id === "add-member-form") {
