@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>UniChat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>UniChat</h1>
+    <p>Все мессенджеры. Одно пространство.</p>
+  </header>
+
+  <main class="container">
+    <input
+      type="search"
+      id="search"
+      placeholder="Поиск чатов..."
+    >
+
+    <nav class="filters">
+      <button class="active">Все</button>
+      <button>Telegram</button>
+      <button>WhatsApp</button>
+      <button>MAX</button>
+    </nav>
+
+    <section id="chats">
+      <div class="empty">
+        <h2>Добро пожаловать в UniChat!</h2>
+        <p>Здесь появятся твои объединённые чаты.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
