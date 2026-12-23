@@ -10,11 +10,13 @@ const demoChats = [
 
 const typeLabels = { private:"Личный чат", group:"Группа", basic_group:"Группа", supergroup:"Супергруппа", channel:"Канал", bot:"Бот", secret:"Секретный чат", unknown:"Чат" };
 let activeFilter = "Все";
+let activeTypeFilter = "Все";
 let selectedChatId = null;
 
 const search = document.getElementById("search");
 const chatContainer = document.getElementById("chats");
 const filterButtons = document.querySelectorAll(".filter-chip");
+const typeFilterButtons = document.querySelectorAll(".type-chip");
 const tabs = document.querySelectorAll(".main-tab");
 const views = document.querySelectorAll(".view");
 
@@ -39,6 +41,7 @@ function renderChats() {
   const query = search.value.trim().toLocaleLowerCase("ru");
   const filteredChats = demoChats
     .filter(chat => activeFilter === "Все" || chat.provider === activeFilter)
+    .filter(chat => activeTypeFilter === "Все" || (activeTypeFilter === "group" ? ["group", "supergroup", "basic_group"].includes(chat.type) : chat.type === activeTypeFilter))
     .filter(chat => [chat.title, chat.subtitle, chat.provider, typeLabels[chat.type], ...chat.messages.map(message => message.text)].join(" ").toLocaleLowerCase("ru").includes(query))
     .sort((a,b) => new Date(b.lastActivityAt) - new Date(a.lastActivityAt));
 
@@ -116,6 +119,11 @@ tabs.forEach(tab => tab.addEventListener("click", () => showView(tab.dataset.vie
 filterButtons.forEach(button => button.addEventListener("click", () => {
   activeFilter = button.dataset.filter;
   filterButtons.forEach(item => item.classList.toggle("active", item === button));
+  renderChats();
+}));
+typeFilterButtons.forEach(button => button.addEventListener("click", () => {
+  activeTypeFilter = button.dataset.typeFilter;
+  typeFilterButtons.forEach(item => item.classList.toggle("active", item === button));
   renderChats();
 }));
 search.addEventListener("input", renderChats);
