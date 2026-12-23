@@ -158,11 +158,13 @@ function openChat(chatId) {
     if (!chat.inviteCode) chat.inviteCode = "UC-" + Math.random().toString(36).slice(2,8).toUpperCase();
   }
   const isGroupChat = ["group","supergroup","basic_group"].includes(chat.type);
-  const groupPanel = isGroupChat ? (collapsedGroupSettings.has(chat.id)
-    ? `<button class="group-settings-reopen" type="button" data-open-group-settings>⚙ Открыть настройки группы</button>`
-    : `
+  const groupPanel = isGroupChat ? `
       <section class="chat-info-panel">
-        <div class="group-settings-heading"><strong>Настройки группы</strong><span>Демо</span></div>
+        <div class="group-settings-heading">
+          <strong>Настройки группы</strong>
+          <button class="group-settings-toggle" type="button" data-toggle-group-settings>${collapsedGroupSettings.has(chat.id) ? "Изменить" : "Свернуть"}</button>
+        </div>
+        ${collapsedGroupSettings.has(chat.id) ? "" : `
         <form class="group-settings-form" id="group-settings-form">
           <label>Название<input name="groupTitle" maxlength="60" value="${escapeHtml(chat.title)}" required></label>
           <label>Описание<input name="groupDescription" maxlength="180" value="${escapeHtml(chat.description || "")}" placeholder="Описание группы"></label>
@@ -175,7 +177,7 @@ function openChat(chatId) {
             <label><input type="checkbox" name="allowPin" ${chat.permissions.pinMessages ? "checked" : ""}> Закреплять сообщения</label>
           </div>
           <button class="create-group-submit" type="submit">Сохранить настройки</button>
-        </form>
+        </form>`}
         <div class="group-invite">
           <div><strong>Приглашение</strong><small>Демо-код: ${escapeHtml(chat.inviteCode)}</small></div>
           <button type="button" data-copy-invite="${escapeHtml(chat.inviteCode)}">Копировать код</button>
@@ -197,7 +199,7 @@ function openChat(chatId) {
           <button type="submit" ${chat.permissions.addMembers ? "" : "disabled"}>Добавить</button>
         </form>
         <p class="permissions-note">Демо-управление: права применяются внутри прототипа. Они не меняют права в Telegram, WhatsApp или MAX.</p>
-      </section>`) : "";
+      </section>` : "";
   const botPanel = chat.type === "bot" ? `
       <section class="bot-command-panel">
         <strong>Команды бота</strong>
@@ -269,9 +271,13 @@ chatContainer.addEventListener("click", event => {
 });
 chatScreen.addEventListener("click", event => {
   if (event.target.closest("[data-chat-back]")) { closeChat(); return; }
-  if (event.target.closest("[data-open-group-settings]")) {
+  if (event.target.closest("[data-toggle-group-settings]")) {
     const chat = demoChats.find(item => item.id === selectedChatId);
-    if (chat) { collapsedGroupSettings.delete(chat.id); openChat(chat.id); }
+    if (chat) {
+      if (collapsedGroupSettings.has(chat.id)) collapsedGroupSettings.delete(chat.id);
+      else collapsedGroupSettings.add(chat.id);
+      openChat(chat.id);
+    }
     return;
   }
   const copyInvite = event.target.closest("[data-copy-invite]");
@@ -381,17 +387,6 @@ chatScreen.addEventListener("submit", event => {
     persistGroups();
     collapsedGroupSettings.add(chat.id);
     openChat(chat.id);
-    const settingsPanel = chatScreen.querySelector(".chat-info-panel");
-    if (settingsPanel) {
-      settingsPanel.style.display = "none";
-      const reopenButton = document.createElement("button");
-      reopenButton.type = "button";
-      reopenButton.className = "group-settings-reopen";
-      reopenButton.dataset.openGroupSettings = "";
-      reopenButton.textContent = "⚙ Открыть настройки группы";
-      const content = chatScreen.querySelector(".chat-screen-content");
-      if (content) content.insertBefore(reopenButton, settingsPanel);
-    }
     renderChats();
     return;
   }
