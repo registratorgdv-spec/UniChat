@@ -381,6 +381,17 @@ chatScreen.addEventListener("submit", event => {
     persistGroups();
     collapsedGroupSettings.add(chat.id);
     openChat(chat.id);
+    const settingsPanel = chatScreen.querySelector(".chat-info-panel");
+    if (settingsPanel) {
+      settingsPanel.style.display = "none";
+      const reopenButton = document.createElement("button");
+      reopenButton.type = "button";
+      reopenButton.className = "group-settings-reopen";
+      reopenButton.dataset.openGroupSettings = "";
+      reopenButton.textContent = "⚙ Открыть настройки группы";
+      const content = chatScreen.querySelector(".chat-screen-content");
+      if (content) content.insertBefore(reopenButton, settingsPanel);
+    }
     renderChats();
     return;
   }
