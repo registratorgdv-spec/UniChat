@@ -150,10 +150,10 @@ function openChat(chatId) {
             <button class="member-remove" type="button" data-remove-member="${index}" aria-label="Удалить ${escapeHtml(person.name)}">×</button>
           </div>`).join("")}</div>
         <form class="add-member-form" id="add-member-form">
-          <input name="memberName" type="text" maxlength="40" placeholder="Имя нового участника" aria-label="Имя нового участника" required>
-          <button type="submit">Добавить</button>
+          <input name="memberName" type="text" maxlength="40" placeholder="Имя нового участника" aria-label="Имя нового участника" ${chat.permissions.addMembers ? "" : "disabled"} required>
+          <button type="submit" ${chat.permissions.addMembers ? "" : "disabled"}>Добавить</button>
         </form>
-        <p class="permissions-note">Демо-управление: изменения участников и ролей пока хранятся только в этой вкладке и не отправляются в Telegram.</p>
+        <p class="permissions-note">Демо-управление: права применяются внутри прототипа. Они не меняют права в Telegram, WhatsApp или MAX.</p>
       </section>` : "";
   const botPanel = chat.type === "bot" ? `
       <section class="bot-command-panel">
@@ -341,6 +341,7 @@ chatScreen.addEventListener("submit", event => {
     const input = event.target.elements.memberName;
     const name = input.value.trim();
     if (!chat?.participants || !name) return;
+    if (chat.permissions && !chat.permissions.addMembers) return;
     if (chat.participants.some(person => person.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"))) {
       input.setCustomValidity("Такой участник уже есть");
       input.reportValidity();
@@ -358,6 +359,14 @@ chatScreen.addEventListener("submit", event => {
   const input = chatScreen.querySelector("#demo-message-input");
   const text = input?.value.trim();
   if (!chat || !text) return;
+  if (["group","supergroup","basic_group"].includes(chat.type)) {
+    chat.permissions = Object.assign({sendMessages:true,addMembers:true,pinMessages:false}, chat.permissions || {});
+    if (!chat.permissions.sendMessages) {
+      input.setCustomValidity("Отправка сообщений отключена в настройках группы");
+      input.reportValidity();
+      return;
+    }
+  }
   const now = new Date();
   const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   chat.messages.push({ id: "local-" + Date.now(), sender: "Вы", text, time });
